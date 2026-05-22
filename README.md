@@ -1,36 +1,94 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Golf Draft Board
 
-## Getting Started
+Next.js + Socket.IO draft board for Admin, Draft Display, and Captains.
 
-First, run the development server:
+## Local Development
+
+1. Install dependencies:
+
+```bash
+npm install
+```
+
+2. Create env file:
+
+```bash
+cp .env.example .env.local
+```
+
+3. Set at least:
+- `ADMIN_PASSWORD`
+- `ADMIN_SESSION_SECRET`
+
+4. Run:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The app runs on `http://localhost:3002`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Production Readiness Notes
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- WebSockets are required (`socket.io`).
+- SQLite is file-based and must be on persistent storage.
+- Player photo uploads are written to disk and must be on persistent storage.
 
-## Learn More
+Env vars:
 
-To learn more about Next.js, take a look at the following resources:
+- `ADMIN_PASSWORD` required
+- `ADMIN_SESSION_SECRET` required
+- `DATA_DIR` optional, defaults to `./data`
+- `DB_PATH` optional, overrides exact sqlite file path
+- `PUBLIC_UPLOADS_DIR` optional, defaults to `./public/uploads`
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Deploy (Recommended: Railway or Render)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+This app is best on a long-running Node host (not serverless functions).
 
-## Deploy on Vercel
+### 1. Push to GitHub
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+git add .
+git commit -m "Prepare production deployment"
+git push origin main
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### 2. Create service from GitHub repo
+
+- Build command: `npm run build`
+- Start command: `npm run start`
+
+`npm run start` uses the platform `PORT` automatically.
+
+### 3. Add persistent storage
+
+Mount persistent disks/volumes for:
+
+- `/app/data` (SQLite DB)
+- `/app/public/uploads` (uploaded player photos)
+
+Then set env:
+
+- `DATA_DIR=/app/data`
+- `PUBLIC_UPLOADS_DIR=/app/public/uploads`
+
+### 4. Set environment variables
+
+- `ADMIN_PASSWORD=<your-password>`
+- `ADMIN_SESSION_SECRET=<long-random-secret>`
+- `NODE_ENV=production` (usually set automatically)
+
+### 5. Add custom domain
+
+- Buy domain from registrar (Cloudflare, Namecheap, etc.).
+- Add custom domain in hosting provider.
+- Create DNS records exactly as provider instructs (typically `CNAME` and a verification `TXT`).
+- Wait for SSL to provision.
+
+## Optional: Draft Suspense Audio
+
+If you want suspense music:
+
+- Place file at `public/audio/pick-is-in.mp3`
+- Because of browser autoplay rules, the draft page requires user interaction (the Enter Draft gate) before audio can play.
